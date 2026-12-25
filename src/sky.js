@@ -53,7 +53,7 @@ void main(){
 }`;
 
 export class Sky {
-  constructor(renderer, scene) {
+  constructor(renderer, scene, lite = false) {
     this.renderer = renderer;
     this.scene = scene;
     const mat = new THREE.ShaderMaterial({
@@ -73,7 +73,7 @@ export class Sky {
     this.light = new THREE.DirectionalLight(0xffffff, 1);
     this.light.castShadow = true;
     const S = this.light.shadow;
-    S.mapSize.set(4096, 4096);
+    S.mapSize.set(lite ? 2048 : 4096, lite ? 2048 : 4096);
     S.autoUpdate = false;
     Object.assign(S.camera, { left: -790, right: 790, top: 790, bottom: -790, near: 10, far: 2600 });
     S.bias = -0.0006; S.normalBias = 0.55; S.radius = 1.6;

@@ -3,9 +3,10 @@ import { U, COMMON } from './glsl.js';
 
 const VS = `varying vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }`;
 export class Post {
-  constructor(renderer) {
+  constructor(renderer, lite = false) { // lite: bản nhẹ cho điện thoại
+    this.lite = lite;
     this.r = renderer; this.scene = new THREE.Scene(); this.cam = new THREE.Camera(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); this.q = new THREE.Mesh(g); this.q.frustumCulled = false; this.scene.add(this.q);
-    const hf = { type: THREE.HalfFloatType, depthBuffer: false }; this.main = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }); this.main.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
+    const hf = { type: THREE.HalfFloatType, depthBuffer: false }; this.main = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: lite ? 2 : 4 }); this.main.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
     this.ao = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false }); this.ao2 = this.ao.clone(); this.ray = new THREE.WebGLRenderTarget(4, 4, hf); this.ray2 = this.ray.clone(); this.mips = Array.from({ length: 6 }, () => new THREE.WebGLRenderTarget(4, 4, hf)); this.ups = Array.from({ length: 5 }, () => new THREE.WebGLRenderTarget(4, 4, hf)); this.ldr = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
     const M = (fs, u) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: 'varying vec2 v;\n' + fs, uniforms: u, depthTest: false, depthWrite: false }), t = () => ({ value: null }), v2 = () => ({ value: new THREE.Vector2() });
     const DEP = `uniform sampler2D tD; uniform vec2 uNF; float lin(float d){ return uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x)); } float ld(vec2 p){ return lin(texture2D(tD,p).r); }\n`;
@@ -43,12 +44,12 @@ export class Post {
         col=clamp(col,0.,1.); col=mix(col,col*col*(3.-2.*col),.22);
         col=pow(col,vec3(1./2.2)); float gr=eHash(gl_FragCoord.xy+fract(uTime)*61.); col+=(gr-.5)*.022; gl_FragColor=vec4(col,1.); }`, { ...U, t: t(), tB: t(), tA: t(), tR: t(), tD: t(), uNF: v2(), uPx: v2(), uSpeed: { value: 0 }, uRay: { value: 0 }, uFlash: { value: 0 }, uInk: { value: 0.75 } });
   }
-  resize(w, h) { this.w = w; this.h = h; this.main.setSize(w, h); const a = w >> 1, b = h >> 1; this.ao.setSize(a, b); this.ao2.setSize(a, b); this.ray.setSize(w >> 2, h >> 2); this.ray2.setSize(w >> 2, h >> 2); let x = a, y = b; this.mips.forEach((m, i) => { m.setSize(Math.max(2, x), Math.max(2, y)); if (this.ups[i]) this.ups[i].setSize(Math.max(2, x), Math.max(2, y)); x >>= 1; y >>= 1; }); }
+  resize(w, h) { this.aoOne = false; this.w = w; this.h = h; this.main.setSize(w, h); const a = w >> 1, b = h >> 1; this.ao.setSize(a, b); this.ao2.setSize(a, b); this.ray.setSize(w >> 2, h >> 2); this.ray2.setSize(w >> 2, h >> 2); let x = a, y = b; this.mips.forEach((m, i) => { m.setSize(Math.max(2, x), Math.max(2, y)); if (this.ups[i]) this.ups[i].setSize(Math.max(2, x), Math.max(2, y)); x >>= 1; y >>= 1; }); }
   pass(m, rt) { this.q.material = m; this.r.setRenderTarget(rt); this.r.render(this.scene, this.cam); }
   render(scene, camera, o) {
     const R = this.r; R.setRenderTarget(this.main); R.clear(); R.render(scene, camera); const D = this.main.depthTexture, C = this.main.texture, nf = [camera.near, camera.far], ty = Math.tan((camera.fov * Math.PI) / 360);
-    let u = this.mAO.uniforms; u.tD.value = D; u.uNF.value.fromArray(nf); u.uPx.value.set(2 / this.w, 2 / this.h); u.uTan.value.set(ty * camera.aspect, ty); this.pass(this.mAO, this.ao);
-    u = this.mBlur.uniforms; u.t.value = this.ao.texture; u.tD.value = D; u.uNF.value.fromArray(nf); u.uPx.value.set(2 / this.w, 2 / this.h); this.pass(this.mBlur, this.ao2);
+    let u; if (!this.lite) { u = this.mAO.uniforms; u.tD.value = D; u.uNF.value.fromArray(nf); u.uPx.value.set(2 / this.w, 2 / this.h); u.uTan.value.set(ty * camera.aspect, ty); this.pass(this.mAO, this.ao);
+    u = this.mBlur.uniforms; u.t.value = this.ao.texture; u.tD.value = D; u.uNF.value.fromArray(nf); u.uPx.value.set(2 / this.w, 2 / this.h); this.pass(this.mBlur, this.ao2); } else if (!this.aoOne) { this.aoOne = true; R.setRenderTarget(this.ao2); R.setClearColor(0xffffff, 1); R.clear(); R.setClearColor(0x000000, 1); }
     u = this.mDown.uniforms; let src = C, sw = this.w, sh = this.h; this.mips.forEach((m, i) => { u.t.value = src; u.uPx.value.set(1 / sw, 1 / sh); u.uTh.value = i === 0 ? 0.95 : 0; this.pass(this.mDown, m); src = m.texture; sw = m.width; sh = m.height; });
     u = this.mUp.uniforms; let up = this.mips[5]; for (let i = 4; i >= 0; i--) { u.t.value = up.texture; u.t2.value = this.mips[i].texture; u.uPx.value.set(1 / up.width, 1 / up.height); this.pass(this.mUp, this.ups[i]); up = this.ups[i]; }
     const s = U.uSunDir.value.clone().multiplyScalar(1000).add(camera.position).project(camera), fd = camera.getWorldDirection(new THREE.Vector3()).dot(U.uSunDir.value), k = Math.max(0, Math.min(1, (fd - 0.15) / 0.5));

@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { U, COMMON } from './glsl.js';
 
 export class Water {
-  constructor(scene) {
+  constructor(scene, lite = false) {
+    this.div = lite ? 3 : 2;
     this.rt = new THREE.WebGLRenderTarget(512, 512, { type: THREE.HalfFloatType });
     this.cam = new THREE.PerspectiveCamera(); this.tm = new THREE.Matrix4();
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000, 1, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
@@ -28,7 +29,7 @@ export class Water {
     }));
     this.mesh.layers.set(1); scene.add(this.mesh);
   }
-  resize(w, h) { this.rt.setSize(Math.max(64, w >> 1), Math.max(64, h >> 1)); }
+  resize(w, h) { this.rt.setSize(Math.max(64, Math.floor(w / this.div)), Math.max(64, Math.floor(h / this.div))); }
   render(renderer, scene, camera) { // phản chiếu phẳng qua y=0
     const c = this.cam, p = camera.getWorldPosition(new THREE.Vector3()), d = camera.getWorldDirection(new THREE.Vector3()), up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
     if (p.y < 0.1) return;

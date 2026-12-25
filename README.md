@@ -22,13 +22,18 @@ Mở `http://localhost:5180/?demo` để xem Én tự bay.
 | Giữ C | Bổ nhào |
 | T / M / R / Esc | Đổi giờ / âm thanh / về điểm đầu / tạm dừng |
 
+## Điện thoại
+
+Chơi được cả màn ngang và màn dọc. Ngón trái kéo để lái, ngón phải vuốt để nhìn, giữ nút **Đu** để phóng dây. Các nút còn lại: **Lượn**, **Kéo**, **Bổ nhào**. Trên máy tính, thêm `?touch` vào địa chỉ để bật giao diện này.
+
 ## Mã nguồn
 
 - `src/city.js`, `src/builder.js`: sinh thành phố
 - `src/materials.js`, `src/sky.js`, `src/water.js`, `src/post.js`: shader và hậu kỳ
 - `src/hero.js`: nhân vật, vải, diều, dây
 - `src/player.js`: vật lý đu dây
+- `src/touch.js`: điều khiển cảm ứng
 - `src/main.js`: camera, nhiệm vụ, tự bay
-- `tools/play.mjs`, `tools/sim.mjs`: kiểm thử tự động (cần `npm run dev` đang chạy)
+- `tools/play.mjs`, `tools/touch.mjs`, `tools/sim.mjs`: kiểm thử tự động (cần `npm run dev` đang chạy)
 
 Hình khối, nhạc và âm thanh đều sinh bằng mã, không dùng tài nguyên ngoài trừ hai phông chữ Phudu và Be Vietnam Pro.
