@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Én Gió</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 5 30 24 2 24Z' fill='%23e9d29a'/><path d='M2 24h28' stroke='%23c4472a' stroke-width='3'/></svg>">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="load"><b>Én Gió</b><span>Đang dựng Vân Cảng…</span></div>
+<section id="title" hidden>
+  <h1>Én Gió</h1>
+  <p>Người đưa thư của Vân Cảng. Móc dây vào mái ngói, thả mình qua kênh đèn, đừng để thư trễ gió.</p>
+  <nav>
+    <button data-go="mail">Giao thư</button>
+    <button data-go="free">Bay tự do</button>
+    <button data-go="demo">Xem Én tự bay</button>
+  </nav>
+  <dl>
+    <div><dt>Giữ Space / chuột trái</dt><dd>Phóng dây, đu. Thả ra để văng đi</dd></div>
+    <div><dt>W A S D, chuột</dt><dd>Lái và nhìn</dd></div>
+    <div><dt>Giữ Shift</dt><dd>Trên không: xoè diều lượn. Dưới đất: chạy nhanh</dd></div>
+    <div><dt>E / chuột phải</dt><dd>Kéo thẳng tới điểm đang nhìn</dd></div>
+    <div><dt>Giữ C</dt><dd>Bổ nhào lấy tốc độ</dd></div>
+    <div><dt>T · M · R · Esc</dt><dd>Đổi giờ · âm thanh · về điểm đầu · tạm dừng</dd></div>
+  </dl>
+</section>
+<div id="hud" hidden>
+  <div id="time"></div>
+  <div id="seals"></div>
+  <div id="speed"><b>0</b><i>km/h</i></div>
+  <div id="say"></div>
+  <div id="mark"><svg viewBox="0 0 24 24"><path d="M12 3 21 12 12 21 3 12Z"/></svg><span></span></div>
+  <div id="aim"></div>
+</div>
+<section id="end" hidden><h2></h2><p></p><nav><button data-go="mail">Giao lại</button><button data-go="free">Bay tự do</button></nav></section>
+<section id="pause" hidden><h2>Tạm dừng</h2><nav><button data-go="resume">Bay tiếp</button><button data-go="title">Về màn đầu</button></nav></section>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,2 +1,34 @@
-# game_en_gio
-Game ÉN GIÓ
+# Én Gió
+
+Game đu dây 3D chạy trên trình duyệt. Bạn là Én, người đưa thư của Vân Cảng, thành phố kênh nước giữa núi đá vôi.
+
+## Chạy
+
+```
+npm install
+npm start
+```
+
+Mở `http://localhost:5180/?demo` để xem Én tự bay.
+
+## Phím
+
+| Phím | Tác dụng |
+| --- | --- |
+| Giữ Space hoặc chuột trái | Phóng dây và đu, thả ra để văng đi |
+| W A S D, chuột | Lái và nhìn |
+| Giữ Shift | Trên không: xoè diều lượn. Dưới đất: chạy nhanh |
+| E hoặc chuột phải | Kéo thẳng tới điểm đang nhìn |
+| Giữ C | Bổ nhào |
+| T / M / R / Esc | Đổi giờ / âm thanh / về điểm đầu / tạm dừng |
+
+## Mã nguồn
+
+- `src/city.js`, `src/builder.js`: sinh thành phố
+- `src/materials.js`, `src/sky.js`, `src/water.js`, `src/post.js`: shader và hậu kỳ
+- `src/hero.js`: nhân vật, vải, diều, dây
+- `src/player.js`: vật lý đu dây
+- `src/main.js`: camera, nhiệm vụ, tự bay
+- `tools/play.mjs`, `tools/sim.mjs`: kiểm thử tự động (cần `npm run dev` đang chạy)
+
+Hình khối, nhạc và âm thanh đều sinh bằng mã, không dùng tài nguyên ngoài trừ hai phông chữ Phudu và Be Vietnam Pro.

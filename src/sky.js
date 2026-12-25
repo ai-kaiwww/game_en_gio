@@ -1,0 +1,121 @@
+import * as THREE from 'three';
+import { U, COMMON } from './glsl.js';
+
+const c = (r, g, b) => new THREE.Color(r, g, b);
+const dir = (azDeg, elDeg) => {
+  const a = (azDeg * Math.PI) / 180, e = (elDeg * Math.PI) / 180;
+  return new THREE.Vector3(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e));
+};
+
+export const TIMES = [
+  { name: 'Hoàng hôn', sun: dir(38, 13), sunCol: c(4.7, 2.15, 0.95), zen: c(0.022, 0.12, 0.2), mid: c(0.21, 0.24, 0.3), hor: c(0.86, 0.36, 0.2), fogSun: c(1.35, 0.48, 0.12), fog: [0.0026, 0.02, 0.00034], night: 0.5, env: 1.15 },
+  { name: 'Bình minh', sun: dir(-62, 21), sunCol: c(5.0, 3.75, 2.45), zen: c(0.045, 0.25, 0.42), mid: c(0.2, 0.47, 0.5), hor: c(0.72, 0.68, 0.52), fogSun: c(0.75, 0.48, 0.24), fog: [0.0032, 0.022, 0.00032], night: 0.06, env: 1.0 },
+  { name: 'Đêm hội đèn', sun: dir(205, 34), sunCol: c(0.95, 1.2, 1.45), zen: c(0.006, 0.016, 0.034), mid: c(0.016, 0.046, 0.074), hor: c(0.085, 0.125, 0.145), fogSun: c(0.07, 0.15, 0.15), fog: [0.0026, 0.018, 0.0004], night: 1, env: 1.5 },
+];
+
+const skyFrag = /* glsl */ `
+${COMMON}
+varying vec3 vD;
+float dens(vec2 p){ vec2 w=vec2(eFbm(p*.7+uTime*.004),eFbm(p*.7+9.)); return eFbm(p+w*1.4+vec2(uTime*.006,0.)); }
+void main(){
+  vec3 rd=normalize(vD);
+  vec3 col=skyBase(rd);
+  float s=max(dot(rd,uSunDir),0.);
+  float up=max(rd.y,0.);
+  // sao
+  if(uNight>.6){
+    vec2 g=vec2(atan(rd.z,rd.x)*70.,rd.y*110.); vec2 id=floor(g); float h=eHash(id);
+    vec2 o=vec2(eHash(id+3.1),eHash(id+7.7))*.6+.2;
+    float st=smoothstep(.13,.0,length(fract(g)-o))*step(.94,h);
+    col+=vec3(.8,1.,.95)*st*(.5+.5*sin(uTime*2.+h*400.))*smoothstep(.05,.4,rd.y)*1.6;
+  }
+  // mặt trời / mặt trăng
+  float disc=smoothstep(.99935,.9996,s);
+  float mdisc=smoothstep(.9992,.9994,s);
+  col+=mix(uSunCol*7.*disc, vec3(1.5,1.7,1.5)*mdisc*(.75+.25*eNoise(rd.xy*160.)), step(.9,uNight));
+  // mây tầng cao
+  vec2 p=rd.xz/(up+.16)*1.15;
+  float d=dens(p), cov=smoothstep(.46,.78,d);
+  float d2=dens(p+uSunDir.xz*.16);
+  float lit=clamp(.5+(d-d2)*4.5,0.,1.);
+  vec3 cs=mix(uMid,uZen,.35)*.95+uHor*.12;
+  vec3 cl=uHor*.75+uSunCol*.17+uFogSun*pow(s,4.)*.7;
+  col=mix(col,mix(cs,cl,lit),cov*smoothstep(.03,.3,up)*.85);
+  // dãy mây tích ở chân trời
+  vec2 az=normalize(rd.xz+1e-5)*3.1+uTime*.0012;
+  float bank=eFbm(az+vec2(up*5.,-up*4.6))+.35*eFbm(az*3.4+vec2(up*16.,-up*14.));
+  float bm=smoothstep(.0,.13,bank-.42-up*2.1)*smoothstep(-.02,.03,rd.y);
+  float bl=clamp((bank-eFbm(az+vec2(up*5.+.2,-up*4.6-.28))-.05)*2.2,0.,1.);
+  vec3 bc=mix(mix(uMid,uHor,.45),uHor*1.05+uSunCol*.09+uFogSun*pow(s,3.)*.55,bl);
+  col=mix(col,bc,bm*.8);
+  col=mix(airCol(rd),col,smoothstep(.0,.075,rd.y));
+  gl_FragColor=vec4(col,1.);
+}`;
+
+export class Sky {
+  constructor(renderer, scene) {
+    this.renderer = renderer;
+    this.scene = scene;
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { ...U }, side: THREE.BackSide, depthWrite: false, depthTest: true,
+      vertexShader: `varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.); gl_Position=p.xyww; }`,
+      fragmentShader: skyFrag,
+    });
+    this.dome = new THREE.Mesh(new THREE.IcosahedronGeometry(10, 4), mat);
+    this.dome.frustumCulled = false;
+    this.dome.renderOrder = 10; // vẽ sau cùng để tiết kiệm fill-rate
+    scene.add(this.dome);
+
+    this.envScene = new THREE.Scene();
+    this.envScene.add(new THREE.Mesh(this.dome.geometry, mat));
+    this.pmrem = new THREE.PMREMGenerator(renderer);
+
+    this.light = new THREE.DirectionalLight(0xffffff, 1);
+    this.light.castShadow = true;
+    const S = this.light.shadow;
+    S.mapSize.set(4096, 4096);
+    S.autoUpdate = false;
+    Object.assign(S.camera, { left: -790, right: 790, top: 790, bottom: -790, near: 10, far: 2600 });
+    S.bias = -0.0006; S.normalBias = 0.55; S.radius = 1.6;
+    scene.add(this.light, this.light.target);
+
+    this.index = 0; this.from = null; this.t = 1;
+    this.cur = this.clone(TIMES[0]);
+    this.apply(true);
+  }
+  clone(p) {
+    return { ...p, sun: p.sun.clone(), sunCol: p.sunCol.clone(), zen: p.zen.clone(), mid: p.mid.clone(), hor: p.hor.clone(), fogSun: p.fogSun.clone(), fog: [...p.fog] };
+  }
+  set(i, instant) {
+    this.index = (i + TIMES.length) % TIMES.length;
+    if (instant) { this.cur = this.clone(TIMES[this.index]); this.t = 1; this.apply(true); return; }
+    this.from = this.clone(this.cur); this.t = 0; this.envTick = 0;
+  }
+  update(dt) {
+    if (this.t >= 1) return;
+    this.t = Math.min(1, this.t + dt / 2.6);
+    const k = this.t * this.t * (3 - 2 * this.t), a = this.from, b = TIMES[this.index], o = this.cur;
+    o.sun.copy(a.sun).lerp(b.sun, k); if (o.sun.y < 0.12) o.sun.y = 0.12; o.sun.normalize();
+    for (const n of ['sunCol', 'zen', 'mid', 'hor', 'fogSun']) o[n].copy(a[n]).lerp(b[n], k);
+    o.fog = a.fog.map((v, i) => v + (b.fog[i] - v) * k);
+    o.night = a.night + (b.night - a.night) * k; o.env = a.env + (b.env - a.env) * k;
+    this.envTick = (this.envTick || 0) + 1;
+    this.apply(this.t >= 1 || this.envTick % 12 === 0);
+  }
+  apply(bake) {
+    const o = this.cur;
+    U.uSunDir.value.copy(o.sun); U.uSunCol.value.copy(o.sunCol);
+    U.uZen.value.copy(o.zen); U.uMid.value.copy(o.mid); U.uHor.value.copy(o.hor);
+    U.uFogSun.value.copy(o.fogSun); U.uFog.value.fromArray(o.fog); U.uNight.value = o.night;
+    this.light.color.copy(o.sunCol); this.light.intensity = 1;
+    this.light.position.copy(o.sun).multiplyScalar(1300);
+    this.scene.environmentIntensity = o.env;
+    if (bake) {
+      const rt = this.pmrem.fromScene(this.envScene, 0, 0.1, 100);
+      this.scene.environment = rt.texture;
+      if (this.envRT) this.envRT.dispose();
+      this.envRT = rt;
+      this.light.shadow.needsUpdate = true;
+    }
+  }
+}
