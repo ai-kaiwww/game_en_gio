@@ -26,6 +26,10 @@ Mở `http://localhost:5180/?demo` để xem Én tự bay.
 
 Chơi được cả màn ngang và màn dọc. Ngón trái kéo để lái, ngón phải vuốt để nhìn, giữ nút **Đu** để phóng dây. Các nút còn lại: **Lượn**, **Kéo**, **Bổ nhào**. Trên máy tính, thêm `?touch` vào địa chỉ để bật giao diện này.
 
+## Mời ghé kênh
+
+Lúc vào chơi, game mở lần lượt kênh YouTube và TikTok ở tab mới, mỗi lần bấm nút một link. Chơi đủ 2 phút thì game tự dừng và mời lại một lần nữa. Đổi link và thời gian ở `KENH`, `NGHI` trong `src/main.js`.
+
 ## Mã nguồn
 
 - `src/city.js`, `src/builder.js`: sinh thành phố
@@ -34,6 +38,6 @@ Chơi được cả màn ngang và màn dọc. Ngón trái kéo để lái, ngó
 - `src/player.js`: vật lý đu dây
 - `src/touch.js`: điều khiển cảm ứng
 - `src/main.js`: camera, nhiệm vụ, tự bay
-- `tools/play.mjs`, `tools/touch.mjs`, `tools/sim.mjs`: kiểm thử tự động (cần `npm run dev` đang chạy)
+- `tools/play.mjs`, `tools/touch.mjs`, `tools/kenh.mjs`, `tools/sim.mjs`: kiểm thử tự động (cần `npm run dev` đang chạy)
 
 Hình khối, nhạc và âm thanh đều sinh bằng mã, không dùng tài nguyên ngoài trừ hai phông chữ Phudu và Be Vietnam Pro.

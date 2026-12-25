@@ -1,4 +1,7 @@
 *{box-sizing:border-box;margin:0}
+/* Netlify gói miễn phí chèn huy hiệu 202×64 vào góc phải dưới: chừa chỗ để nó không đè lên nút */
+:root{--badge:0px}
+:root:has(#nl-badge-frame){--badge:70px}
 html,body{height:100%;overflow:hidden;background:#0d2a2a;color:#fbeed2;font:500 16px/1.5 "Be Vietnam Pro",sans-serif;-webkit-user-select:none;user-select:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 [hidden]{display:none!important}
@@ -18,14 +21,15 @@ dl{margin-top:26px;display:grid;gap:5px;font-size:14px}
 dl div{display:grid;grid-template-columns:178px 1fr;gap:12px}
 dt{color:#ffd16b;font-weight:600}
 #end,#pause{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;background:#0c2323b8}
-#end p{font-size:19px;margin-bottom:24px;white-space:pre-line}
+#end p,#pause p{font-size:19px;margin-bottom:24px;max-width:min(30em,calc(100vw - 48px));text-wrap:balance}
+#end p{white-space:pre-line}
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 8px #0e1c1ccc}
 #time{position:absolute;top:26px;left:50%;transform:translateX(-50%);font:700 40px/1 Phudu;font-variant-numeric:tabular-nums}
 #time small{font:600 15px/1.4 "Be Vietnam Pro"}
 #seals{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);display:flex;gap:9px}
 #seals i{width:24px;height:24px;border-radius:50%;border:2px solid #fbeed2aa;transition:.35s}
 #seals i.on{background:#e4502e;border-color:#ffd16b;transform:rotate(45deg) scale(1.12);box-shadow:inset 0 0 0 4px #e4502e,inset 0 0 0 6px #ffd16b}
-#speed{position:absolute;right:40px;bottom:30px;display:flex;align-items:baseline;gap:7px}
+#speed{position:absolute;right:40px;bottom:max(30px,var(--badge));display:flex;align-items:baseline;gap:7px}
 #speed b{font:800 54px/1 Phudu;font-variant-numeric:tabular-nums;color:#ffd16b}
 #speed i{font-style:normal;font-size:14px}
 #say{position:absolute;top:19%;left:50%;transform:translate(-50%,8px);font:800 38px/1.1 Phudu;color:#ffd16b;opacity:0;transition:.3s;white-space:nowrap}
@@ -47,7 +51,7 @@ dt{color:#ffd16b;font-weight:600}
 #touch button{position:absolute;display:grid;place-content:center;justify-items:center;gap:1px;padding:0;border-radius:50%;width:var(--s);height:var(--s);background:#0f2a2ab3;color:#fff3d6;border:2px solid #fff3d6a6;font:600 11px/1 "Be Vietnam Pro";transform:none;transition:background .08s}
 #touch button svg{width:44%;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;justify-self:center}
 #touch button.on{background:#ff8f4d;color:#2a1409}
-#touch .pad{position:absolute;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 18px);width:calc(var(--s)*2.75);height:calc(var(--s)*2.75);pointer-events:none}
+#touch .pad{position:absolute;right:calc(env(safe-area-inset-right) + 18px);bottom:max(env(safe-area-inset-bottom) + 18px,var(--badge));width:calc(var(--s)*2.75);height:calc(var(--s)*2.75);pointer-events:none}
 #touch .pad button{pointer-events:auto}
 #touch [data-t=swing]{right:0;bottom:0;width:calc(var(--s)*1.5);height:calc(var(--s)*1.5);background:#f3c25be6;color:#2a1409;border-color:#fff3d6;font-size:16px;font-weight:600}
 #touch [data-t=glide]{right:calc(var(--s)*1.66);bottom:0}
@@ -67,5 +71,5 @@ dt{color:#ffd16b;font-weight:600}
 .touch #say{font-size:clamp(24px,6.5vmin,38px)}
 .touch #title{left:calc(env(safe-area-inset-left) + 24px);bottom:calc(env(safe-area-inset-bottom) + 20px)}
 .touch button{min-height:44px}
-@media(orientation:portrait){.touch #time{top:calc(env(safe-area-inset-top) + 90px)}.touch h1{font-size:23vw}.touch #title nav button{flex:1 1 40%}}
+@media(orientation:portrait){.touch #title{bottom:max(env(safe-area-inset-bottom) + 20px,var(--badge))}.touch #time{top:calc(env(safe-area-inset-top) + 90px)}.touch h1{font-size:23vw}.touch #title nav button{flex:1 1 40%}}
 @media(orientation:landscape) and (max-height:500px){.touch h1{font-size:62px}.touch #title{width:min(470px,56vw)}.touch #title p{font-size:14px;margin:4px 0 10px}.touch #title nav{flex-wrap:nowrap}.touch #title nav button{padding:12px 14px 10px;font-size:16px;white-space:nowrap}.touch dl{margin-top:10px;font-size:12px;gap:1px}.touch dl div{grid-template-columns:140px 1fr}h2{font-size:42px}}
