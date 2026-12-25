@@ -35,7 +35,7 @@ export class Post {
         float w=1.15; float a=ld(v+vec2(uPx.x*w,0.)),b=ld(v-vec2(uPx.x*w,0.)),e=ld(v+vec2(0.,uPx.y*w)),f=ld(v-vec2(0.,uPx.y*w));
         float ed=max(abs(a+b-2.*D),abs(e+f-2.*D))/D; float ink=smoothstep(.012,.05,ed)*exp(-D*.0065)*uInk; col*=mix(vec3(1.),vec3(.16,.13,.15),ink);
         col+=texture2D(tR,v).rgb*uRay; vec3 bl=texture2D(tB,v).rgb; col=mix(col,bl*.3,.07)+bl*.05*(1.+uNight*.6);
-        col+=vec3(1.,.72,.35)*uFlash*.35;
+        col+=vec3(1.,.72,.35)*uFlash*.07;
         col*=mix(1.,.62,smoothstep(.12,.62,r2));
         col=aces(col*.95);
         float l=dot(col,vec3(.2126,.7152,.0722)); col=mix(vec3(l),col,1.13); // phân tông: tối ngả ngọc, sáng ngả hổ phách

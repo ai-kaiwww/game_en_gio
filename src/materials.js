@@ -132,7 +132,7 @@ void surface(inout vec3 col){
     col=mix(rock,moss,smoothstep(.12,.5,N.y+n*.75-.3)); gBump=(vec3(n2,n,1.-n2)-.5)*.9; gAO=.7+.3*n2;
   } else if(m==8.){ col*=.7+.35*eNoise(vec2(vU.x*.6,vU.y*7.)); gAO=.6; gEmis=col*vec3(1.,.55,.22)*uNight*.5; }
   else { col*=.85+.3*eNoise(vWP.xz*.8+vWP.y*.7); gRough=.62; }
-  gEmis+=vec3(1.,.66,.26)*waveGlow(vWP)*(m==1.||m==5.?1.5:.35);
+  gEmis+=vec3(1.,.66,.26)*waveGlow(vWP)*(m==1.?.32*(.35+col.r):m==5.?1.2:.12);
 }
 `;
 
@@ -166,7 +166,7 @@ export const leafMaterial = () => patch(new THREE.MeshStandardMaterial({ vertexC
     gRough=.75; gMetal=0.; gBump=vec3(0.); gAO=vI.z/64.;
     diffuseColor.rgb*=.65+.8*lf;
     vec3 V=normalize(vWP-cameraPosition);
-    gEmis=diffuseColor.rgb*uSunCol*.16*pow(max(dot(V,uSunDir),0.),3.)*gAO+diffuseColor.rgb*uNight*vec3(1.,.6,.25)*.12+vec3(1.,.66,.26)*waveGlow(vWP)*.3;`,
+    gEmis=diffuseColor.rgb*uSunCol*.16*pow(max(dot(V,uSunDir),0.),3.)*gAO+diffuseColor.rgb*uNight*vec3(1.,.6,.25)*.12+vec3(1.,.66,.26)*waveGlow(vWP)*.12;`,
 });
 
 // Vật liệu cho nhân vật: có viền sáng để tách khỏi nền

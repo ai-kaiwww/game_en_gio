@@ -22,7 +22,7 @@ export class Water {
         vec3 deep=mix(vec3(.012,.075,.07),vec3(.03,.16,.14),eNoise(vW.xz*.02))*(uMid*1.1+uHor*.5+uSunCol*.05);
         vec3 col=mix(deep,refl,clamp(fr*1.1+.14,0.,1.));
         col+=uSunCol*pow(max(dot(R,uSunDir),0.),260.)*3.*(1.-uNight*.86);
-        col+=vec3(1.,.66,.26)*waveGlow(vW)*.8;
+        col+=vec3(1.,.66,.26)*waveGlow(vW)*.16;
         gl_FragColor=vec4(applyAir(col,vW,cameraPosition),1.);
       }`,
     }));

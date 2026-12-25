@@ -16,7 +16,7 @@ export const TIMES = [
 const skyFrag = /* glsl */ `
 ${COMMON}
 varying vec3 vD;
-float dens(vec2 p){ vec2 w=vec2(eFbm(p*.7+uTime*.004),eFbm(p*.7+9.)); return eFbm(p+w*1.4+vec2(uTime*.006,0.)); }
+float dens(vec2 p){ p=mat2(.82,.57,-.57,.82)*p+vec2(37.3,18.7); vec2 w=vec2(eFbm(p*.7+uTime*.004),eFbm(p*.7+9.)); return eFbm(p+w*1.4+vec2(uTime*.006,0.)); }
 void main(){
   vec3 rd=normalize(vD);
   vec3 col=skyBase(rd);
