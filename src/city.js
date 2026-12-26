@@ -273,10 +273,11 @@ export class City {
     this.boatN = 90; this.boat = new THREE.InstancedMesh(b.geometry(), cityMaterial(), this.boatN); this.boat.frustumCulled = false; this.scene.add(this.boat);
     this.boatD = Array.from({ length: this.boatN }, () => { const ring = Math.floor(this.rnd() * 9); return { r: 82.5 + ring * 71 + this.R(-9, 9), a: this.rnd() * 6.283, s: this.R(1.5, 4) * (this.rnd() < 0.5 ? -1 : 1), p: this.rnd() * 9 }; });
   }
-  update(t) {
+  update(t, eye) { // đèn trời ở xa chỉ cập nhật luân phiên một phần tư mỗi khung
+    const k4 = (this._k = ((this._k || 0) + 1) % 4), all = !this._ok; this._ok = true;
     const m = (this._m ||= new THREE.Matrix4()), q = (this._q ||= new THREE.Quaternion()), e = (this._e ||= new THREE.Euler()), p = (this._p ||= new THREE.Vector3()), one = (this._o ||= new THREE.Vector3(1, 1, 1));
     this.boatD.forEach((d, i) => { const a = d.a + (d.s * t) / d.r; p.set(Math.cos(a) * d.r, 0.05 + Math.sin(t * 1.1 + d.p) * 0.1, Math.sin(a) * d.r); e.set(Math.sin(t + d.p) * 0.03, -a + (d.s > 0 ? Math.PI : 0), Math.sin(t * 0.8 + d.p) * 0.05); m.compose(p, q.setFromEuler(e), one); this.boat.setMatrixAt(i, m); });
     this.boat.instanceMatrix.needsUpdate = true;
-    this.floats.forEach((d, i) => { d.y = d.y0 + Math.sin(t * 0.4 + d.p) * 2.2; p.set(d.x, d.y, d.z); e.set(Math.sin(t * 0.7 + d.p) * 0.08, d.p, Math.cos(t * 0.6 + d.p) * 0.08); m.compose(p, q.setFromEuler(e), one); this.lamp.setMatrixAt(i, m); }); this.lamp.instanceMatrix.needsUpdate = true;
+    this.floats.forEach((d, i) => { if (!all && i % 4 !== k4 && Math.abs(d.x - eye.x) + Math.abs(d.z - eye.z) > 260) return; d.y = d.y0 + Math.sin(t * 0.4 + d.p) * 2.2; p.set(d.x, d.y, d.z); e.set(Math.sin(t * 0.7 + d.p) * 0.08, d.p, Math.cos(t * 0.6 + d.p) * 0.08); m.compose(p, q.setFromEuler(e), one); this.lamp.setMatrixAt(i, m); }); this.lamp.instanceMatrix.needsUpdate = true;
   }
 }

@@ -21,6 +21,12 @@ dl{margin-top:26px;display:grid;gap:5px;font-size:14px}
 dl div{display:grid;grid-template-columns:178px 1fr;gap:12px}
 dt{color:#ffd16b;font-weight:600}
 #end,#pause{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;background:#0c2323b8}
+#tieng{position:fixed;z-index:7;right:calc(env(safe-area-inset-right) + 14px);top:calc(env(safe-area-inset-top) + 12px);width:46px;height:46px;min-height:0;padding:0;display:grid;place-content:center;border-radius:50%;background:#0f2a2ab3;color:#fff3d6;border:1.5px solid #fff3d6a6}
+#tieng:hover{background:#0f2a2ae6;transform:none}
+#tieng svg{width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tieng .cheo,#tieng.tat .song{display:none}
+#tieng.tat .cheo{display:inline}
+#tieng.tat{color:#ffb08a;border-color:#ffb08a}
 #end p,#pause p{font-size:19px;margin-bottom:24px;max-width:min(30em,calc(100vw - 48px));text-wrap:balance}
 #end p{white-space:pre-line}
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 8px #0e1c1ccc}
@@ -34,7 +40,7 @@ dt{color:#ffd16b;font-weight:600}
 #speed i{font-style:normal;font-size:14px}
 #say{position:absolute;top:19%;left:50%;transform:translate(-50%,8px);font:800 38px/1.1 Phudu;color:#ffd16b;opacity:0;transition:.3s;white-space:nowrap}
 #say.on{opacity:1;transform:translate(-50%,0)}
-#mark{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;width:80px;margin:-14px 0 0 -40px;font-weight:600;font-size:15px}
+#mark{will-change:transform;position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;width:80px;margin:-14px 0 0 -40px;font-weight:600;font-size:15px}
 #mark svg{width:24px;fill:#ff7a3c;stroke:#fff1cf;stroke-width:1.6}
 #aim{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2px;border-radius:50%;background:#fff6e0b0}
 @media(max-height:760px){#title p{font-size:15px;margin:8px 0 14px}dl{margin-top:14px;font-size:13px;gap:2px}h1{font-size:88px}}
@@ -73,3 +79,6 @@ dt{color:#ffd16b;font-weight:600}
 .touch button{min-height:44px}
 @media(orientation:portrait){.touch #title{bottom:max(env(safe-area-inset-bottom) + 20px,var(--badge))}.touch #time{top:calc(env(safe-area-inset-top) + 90px)}.touch h1{font-size:23vw}.touch #title nav button{flex:1 1 40%}}
 @media(orientation:landscape) and (max-height:500px){.touch h1{font-size:62px}.touch #title{width:min(470px,56vw)}.touch #title p{font-size:14px;margin:4px 0 10px}.touch #title nav{flex-wrap:nowrap}.touch #title nav button{padding:12px 14px 10px;font-size:16px;white-space:nowrap}.touch dl{margin-top:10px;font-size:12px;gap:1px}.touch dl div{grid-template-columns:140px 1fr}h2{font-size:42px}}
+/* điện thoại đang chơi: nút loa nằm cạnh nút dừng (ngang) hoặc ngay dưới (dọc) */
+@media(orientation:landscape){body:has(#touch:not([hidden])) #tieng{right:calc(env(safe-area-inset-right) + 126px)}body:has(#touch.demo:not([hidden])) #tieng{right:calc(env(safe-area-inset-right) + 70px)}}
+@media(orientation:portrait){body:has(#touch:not([hidden])) #tieng{top:calc(env(safe-area-inset-top) + 68px)}}

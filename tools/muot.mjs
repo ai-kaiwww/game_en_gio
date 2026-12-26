@@ -1,0 +1,15 @@
+// Đo độ mượt: node tools/muot.mjs may|dt [giây] [url]. In thời gian JS mỗi khung, các khung bị khựng và việc gì đang xảy ra lúc đó.
+import { chromium } from 'playwright-core';
+const [kieu = 'may', giay = '20', url = 'http://localhost:5180/'] = process.argv.slice(2), dt = kieu === 'dt';
+const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] }), c = await b.newContext(dt ? { viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 810 }, deviceScaleFactor: 2 }), p = await c.newPage();
+if (dt) await (await c.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: 4 });
+await p.addInitScript(() => {
+  sessionStorage.setItem('engio.ghe', 4); const raf = window.requestAnimationFrame.bind(window), L = (window.__L = { js: [], gap: [], ev: [] }); let last = 0;
+  window.requestAnimationFrame = (f) => raf((t) => { const a = performance.now(); f(t); const d = performance.now() - a; if (window.__do) { L.js.push(d); if (last) L.gap.push([t - last, d, t]); } last = t; }); window.__ev = (n) => window.__do && L.ev.push([n, performance.now()]);
+});
+const t0 = Date.now(); await p.goto(url); await p.waitForFunction(() => window.__g && !document.querySelector('#title').hidden, null, { timeout: 60000 }); const nap = Date.now() - t0; await p.waitForTimeout(1500);
+await p.evaluate(() => { const g = window.__g, w = (o, k, n) => { const f = o[k]; o[k] = function (...a) { window.__ev(typeof n === 'function' ? n(...a) : n); return f.apply(this, a); }; }; w(g.sky, 'set', 'đổi giờ'); let m = '', l = 0, s = 0; setInterval(() => { const q = g.stats(); if (q.mode !== m) window.__ev('→' + (m = q.mode)); if (q.letters !== l) { l = q.letters; window.__ev('giao thư'); } if (q.scale !== s) { s = q.scale; window.__ev('đổi độ phân giải ' + s.toFixed(2)); } }, 4); window.__do = true; window.__ev('vào chơi'); });
+await p.click('#title [data-go=demo]'); for (let i = 0; i < 4; i++) { await p.waitForTimeout((+giay * 1000) / 4); if (i < 3) await p.evaluate(() => window.__g.sky.set(window.__g.sky.index + 1)); }
+const r = await p.evaluate(() => { window.__do = false; return { ...window.__L, st: window.__g.stats() }; }), q = (a, k) => a.sort((x, y) => x - y)[Math.floor(a.length * k)].toFixed(1), dai = r.gap.filter((g) => g[0] > 25);
+console.log(`[${kieu}] nạp ${nap} ms | ${r.gap.length} khung | JS/khung giữa ${q([...r.js], 0.5)} · p95 ${q([...r.js], 0.95)} · p99 ${q([...r.js], 0.99)} · lớn nhất ${q([...r.js], 0.9999)} ms | nhịp p95 ${q(r.gap.map((g) => g[0]), 0.95)} · p99 ${q(r.gap.map((g) => g[0]), 0.99)} ms | khựng >25 ms: ${dai.length} | fps ${r.st.fps}, scale ${r.st.scale.toFixed(2)}, ${r.st.calls} lượt vẽ, ${(r.st.tris / 1e6).toFixed(2)} tr tam giác`);
+for (const [g, d, t] of dai.sort((a, b) => b[0] - a[0]).slice(0, 14)) console.log(`   khựng ${g.toFixed(0)} ms (JS ${d.toFixed(0)}) gần: ${r.ev.filter((e) => e[1] > t - g - 60 && e[1] < t + 30).map((e) => e[0]).join(', ') || '-'}`); await b.close();

@@ -21,8 +21,8 @@ export class Post {
         gl_FragColor=vec4(vec3(clamp(1.-o/11.*2.6,0.,1.)),1.); }`, { tD: t(), uNF: v2(), uPx: v2(), uTan: v2() });
     this.mBlur = M(DEP + `uniform sampler2D t; uniform vec2 uPx; void main(){ float c=ld(v),s=0.,w=0.; for(int x=-2;x<2;x++) for(int y=-2;y<2;y++){ vec2 q=v+(vec2(x,y)+.5)*uPx; float k=exp(-abs(ld(q)-c)*3./(1.+c*.06)); s+=texture2D(t,q).r*k; w+=k; } gl_FragColor=vec4(vec3(s/max(w,.001)),1.); }`, { t: t(), tD: t(), uNF: v2(), uPx: v2() });
     this.mDown = M(`uniform sampler2D t; uniform vec2 uPx; uniform float uTh; vec3 g(vec2 o){ vec3 c=min(texture2D(t,v+o*uPx).rgb,vec3(24.)); if(uTh>0.){ float l=max(c.r,max(c.g,c.b)); c*=smoothstep(uTh*.6,uTh*2.2,l)/(1.+l*.06); } return c; }
-      void main(){ vec3 a=g(vec2(-1,-1))+g(vec2(1,-1))+g(vec2(-1,1))+g(vec2(1,1)); vec3 b=g(vec2(-2,0))+g(vec2(2,0))+g(vec2(0,-2))+g(vec2(0,2)); gl_FragColor=vec4(a*.15+b*.075+g(vec2(0))*.1,1.); }`, { t: t(), uPx: v2(), uTh: { value: 0 } });
-    this.mUp = M(`uniform sampler2D t,t2; uniform vec2 uPx; void main(){ vec3 c=vec3(0.); for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++) c+=texture2D(t,v+vec2(x,y)*uPx).rgb*(x==0?2.:1.)*(y==0?2.:1.); gl_FragColor=vec4(c/16.*.86+texture2D(t2,v).rgb,1.); }`, { t: t(), t2: t(), uPx: v2() });
+      void main(){ vec3 a=g(vec2(-1,-1))+g(vec2(1,-1))+g(vec2(-1,1))+g(vec2(1,1)); if(uTh>0.){ gl_FragColor=vec4(a*.25,1.); return; } vec3 b=g(vec2(-2,0))+g(vec2(2,0))+g(vec2(0,-2))+g(vec2(0,2)); gl_FragColor=vec4(a*.15+b*.075+g(vec2(0))*.1,1.); }`, { t: t(), uPx: v2(), uTh: { value: 0 } });
+    this.mUp = M(`uniform sampler2D t,t2; uniform vec2 uPx; void main(){ vec2 h=uPx*.5,k=vec2(h.x,-h.y); vec3 c=texture2D(t,v+h).rgb+texture2D(t,v-h).rgb+texture2D(t,v+k).rgb+texture2D(t,v-k).rgb; gl_FragColor=vec4(c*.25*.86+texture2D(t2,v).rgb,1.); }`, { t: t(), t2: t(), uPx: v2() });
     this.mMask = M(`uniform sampler2D t,tD; void main(){ float s=step(.99999,texture2D(tD,v).r); gl_FragColor=vec4(min(texture2D(t,v).rgb,vec3(6.))*s,1.); }`, { t: t(), tD: t() });
     this.mRay = M(`uniform sampler2D t; uniform vec2 uS; uniform float uL; void main(){ vec2 d=(uS-v)*uL/20.; vec2 p=v+d*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))); vec3 c=vec3(0.); float w=1.; for(int i=0;i<20;i++){ c+=texture2D(t,clamp(p,0.,1.)).rgb*w; p+=d; w*=.94; } gl_FragColor=vec4(c/13.,1.); }`, { t: t(), uS: v2(), uL: { value: 0.8 } });
     this.mOut = M(DEP + COMMON + `uniform sampler2D t,tB,tA,tR; uniform vec2 uPx; uniform float uSpeed,uRay,uFlash,uInk;
@@ -45,6 +45,7 @@ export class Post {
         col=pow(col,vec3(1./2.2)); float gr=eHash(gl_FragCoord.xy+fract(uTime)*61.); col+=(gr-.5)*.022; gl_FragColor=vec4(col,1.); }`, { ...U, t: t(), tB: t(), tA: t(), tR: t(), tD: t(), uNF: v2(), uPx: v2(), uSpeed: { value: 0 }, uRay: { value: 0 }, uFlash: { value: 0 }, uInk: { value: 0.75 } });
   }
   resize(w, h) { this.aoOne = false; this.w = w; this.h = h; this.main.setSize(w, h); const a = w >> 1, b = h >> 1; this.ao.setSize(a, b); this.ao2.setSize(a, b); this.ray.setSize(w >> 2, h >> 2); this.ray2.setSize(w >> 2, h >> 2); let x = a, y = b; this.mips.forEach((m, i) => { m.setSize(Math.max(2, x), Math.max(2, y)); if (this.ups[i]) this.ups[i].setSize(Math.max(2, x), Math.max(2, y)); x >>= 1; y >>= 1; }); }
+  warm() { for (const m of [this.mMask, this.mRay]) this.pass(m, this.ray2); }
   pass(m, rt) { this.q.material = m; this.r.setRenderTarget(rt); this.r.render(this.scene, this.cam); }
   render(scene, camera, o) {
     const R = this.r; R.setRenderTarget(this.main); R.clear(); R.render(scene, camera); const D = this.main.depthTexture, C = this.main.texture, nf = [camera.near, camera.far], ty = Math.tan((camera.fov * Math.PI) / 360);

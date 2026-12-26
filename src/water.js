@@ -3,7 +3,7 @@ import { U, COMMON } from './glsl.js';
 
 export class Water {
   constructor(scene, lite = false) {
-    this.div = lite ? 3 : 2;
+    this.div = lite ? 3 : 2; this.every = lite ? 2 : 1; this.n = 0;
     this.rt = new THREE.WebGLRenderTarget(512, 512, { type: THREE.HalfFloatType });
     this.cam = new THREE.PerspectiveCamera(); this.tm = new THREE.Matrix4();
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000, 1, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
@@ -31,10 +31,10 @@ export class Water {
   }
   resize(w, h) { this.rt.setSize(Math.max(64, Math.floor(w / this.div)), Math.max(64, Math.floor(h / this.div))); }
   render(renderer, scene, camera) { // phản chiếu phẳng qua y=0
-    const c = this.cam, p = camera.getWorldPosition(new THREE.Vector3()), d = camera.getWorldDirection(new THREE.Vector3()), up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+    if (this.n++ % this.every) return; const c = this.cam, p = camera.getWorldPosition(new THREE.Vector3()), d = camera.getWorldDirection(new THREE.Vector3()), up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
     if (p.y < 0.1) return;
     c.position.set(p.x, -p.y, p.z); c.up.set(up.x, -up.y, up.z); c.lookAt(p.x + d.x, -p.y - d.y, p.z + d.z); c.layers.set(0);
-    c.updateMatrixWorld(); c.projectionMatrix.copy(camera.projectionMatrix);
+    c.updateMatrixWorld(); c.projectionMatrix.copy(camera.projectionMatrix); if (this.every > 1) { c.projectionMatrix.elements[0] *= 0.9; c.projectionMatrix.elements[5] *= 0.9; }
     this.tm.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
     // mặt cắt nghiêng (oblique near plane)
     const pl = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02).applyMatrix4(c.matrixWorldInverse), cp = new THREE.Vector4(pl.normal.x, pl.normal.y, pl.normal.z, pl.constant), e = c.projectionMatrix.elements;

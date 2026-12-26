@@ -20,7 +20,9 @@ Mở `http://localhost:5180/?demo` để xem Én tự bay.
 | Giữ Shift | Trên không: xoè diều lượn. Dưới đất: chạy nhanh |
 | E hoặc chuột phải | Kéo thẳng tới điểm đang nhìn |
 | Giữ C | Bổ nhào |
-| T / M / R / Esc | Đổi giờ / âm thanh / về điểm đầu / tạm dừng |
+| T / M / R / Esc | Đổi giờ / tắt tiếng / về điểm đầu / tạm dừng |
+
+Nút loa ở góc phải trên cũng tắt/bật tiếng, game nhớ lựa chọn cho lần sau.
 
 ## Điện thoại
 
@@ -38,6 +40,6 @@ Lúc vào chơi, game mở lần lượt kênh YouTube và TikTok ở tab mới,
 - `src/player.js`: vật lý đu dây
 - `src/touch.js`: điều khiển cảm ứng
 - `src/main.js`: camera, nhiệm vụ, tự bay
-- `tools/play.mjs`, `tools/touch.mjs`, `tools/kenh.mjs`, `tools/sim.mjs`: kiểm thử tự động (cần `npm run dev` đang chạy)
+- `tools/play.mjs`, `tools/touch.mjs`, `tools/kenh.mjs`, `tools/tieng.mjs`, `tools/muot.mjs`, `tools/sim.mjs`: kiểm thử tự động (cần `npm run dev` đang chạy)
 
 Hình khối, nhạc và âm thanh đều sinh bằng mã, không dùng tài nguyên ngoài trừ hai phông chữ Phudu và Be Vietnam Pro.
